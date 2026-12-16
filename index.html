@@ -1,0 +1,555 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171918">
+
+  <title>Project: JujurAja.exe</title>
+
+  <style>
+    /* =========================
+       1. PENGATURAN DASAR
+    ========================= */
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --dark: #171918;
+      --terminal: #202421;
+      --terminal-border: #343c36;
+      --green: #9bd5a8;
+      --cream: #f5f0e6;
+      --text: #292b28;
+      --muted: #929b92;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--dark);
+      color: #f1f1ec;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: auto;
+    }
+
+    /* =========================
+       2. TERMINAL
+    ========================= */
+
+    .terminal {
+      background: var(--terminal);
+      border: 1px solid var(--terminal-border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 20px;
+      background: #292e2a;
+      border-bottom: 1px solid var(--terminal-border);
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #777;
+    }
+
+    .dot.red {
+      background: #e47c73;
+    }
+
+    .dot.yellow {
+      background: #e5c779;
+    }
+
+    .dot.green-dot {
+      background: #8ecb91;
+    }
+
+    .terminal-title {
+      color: #a6afa6;
+      font-size: 12px;
+      font-family: monospace;
+    }
+
+    .terminal-body {
+      padding: 28px;
+      min-height: 290px;
+      font-family: "Courier New", monospace;
+      font-size: 14px;
+      line-height: 1.9;
+    }
+
+    .terminal-label {
+      color: var(--green);
+    }
+
+    .terminal-muted {
+      color: var(--muted);
+    }
+
+    .terminal-output {
+      margin-top: 16px;
+      min-height: 130px;
+    }
+
+    .terminal-line {
+      color: var(--green);
+      animation: appear 0.3s ease;
+    }
+
+    .terminal-status {
+      color: #c6c9c1;
+      margin-top: 10px;
+    }
+
+    .run-button {
+      margin-top: 20px;
+      padding: 12px 20px;
+      background: var(--green);
+      color: #172019;
+      border: none;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .run-button:hover {
+      background: #b4e8bf;
+      transform: translateY(-2px);
+    }
+
+    .run-button:disabled {
+      opacity: 0.5;
+      cursor: wait;
+      transform: none;
+    }
+
+    /* =========================
+       3. CONFESSION CARD
+    ========================= */
+
+    .message {
+      display: none;
+      background: var(--cream);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 42px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      animation: fadeIn 0.9s ease;
+    }
+
+    .message-label {
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: #777b70;
+      font-weight: bold;
+    }
+
+    .message h1 {
+      font-size: clamp(30px, 6vw, 42px);
+      margin: 18px 0 12px;
+      font-weight: 700;
+    }
+
+    .message-subtitle {
+      color: #777b70;
+      font-size: 13px;
+      margin-bottom: 30px;
+    }
+
+    .message-divider {
+      width: 45px;
+      height: 3px;
+      background: #8aaa8d;
+      margin-bottom: 28px;
+      border-radius: 5px;
+    }
+
+    .message-content {
+      font-size: 15px;
+      line-height: 1.9;
+    }
+
+    .message-content p {
+      margin-bottom: 19px;
+    }
+
+    .confession {
+      font-size: clamp(13px, 5vw, 15px);
+      line-height: 1.4;
+      font-weight: bold;
+      margin: 30px 0;
+      color: #496d50;
+    }
+
+    .message-footer {
+      border-top: 1px solid #d9d4c9;
+      margin-top: 35px;
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .footer-text {
+      color: #88877e;
+      font-size: 11px;
+    }
+
+    .close-note {
+      font-size: 12px;
+      color: #777b70;
+      font-style: italic;
+    }
+
+    /* =========================
+       4. ANIMASI
+    ========================= */
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =========================
+       5. RESPONSIVE HP
+    ========================= */
+
+    @media (max-width: 520px) {
+      body {
+        padding: 15px;
+        align-items: flex-start;
+        padding-top: 50px;
+      }
+
+      .terminal-body {
+        padding: 22px 18px;
+        font-size: 12px;
+      }
+
+      .terminal-title {
+        font-size: 10px;
+      }
+
+      .message {
+        padding: 28px 23px;
+      }
+
+      .message-content {
+        font-size: 14px;
+      }
+
+      .message-footer {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+
+    <!-- =========================
+         HALAMAN TERMINAL
+    ========================== -->
+
+    <section class="terminal" id="terminal">
+
+      <div class="terminal-header">
+
+        <div class="window-dots">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green-dot"></span>
+        </div>
+
+        <div class="terminal-title">
+          project-jujuraja.exe
+        </div>
+
+        <div class="terminal-title">
+          v1.0
+        </div>
+
+      </div>
+
+      <div class="terminal-body">
+
+        <div class="terminal-label">
+          SYSTEM INITIALIZED
+        </div>
+
+        <div class="terminal-muted">
+          A little project, made with honesty.
+        </div>
+
+        <div class="terminal-output" id="output" aria-live="polite">
+
+          <div class="terminal-status">
+            Waiting for user interaction...
+          </div>
+
+        </div>
+
+        <button
+          class="run-button"
+          id="runButton"
+          onclick="runProject()"
+        >
+          ▶ Run Project
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- =========================
+         HALAMAN CONFESSION
+    ========================== -->
+
+    <section class="message" id="message">
+
+      <div class="message-label">
+        A PERSONAL MESSAGE
+      </div>
+
+      <h1>Hai, Nap.</h1>
+
+      <div class="message-subtitle">
+        Ada sesuatu yang ingin aku sampaikan.
+      </div>
+
+      <div class="message-divider"></div>
+
+      <div class="message-content">
+
+        <p>
+          Sebenernyo ado sesuatu yang udah cukup lamo
+          pengen aku omongin ke kau. Mungkin ini agak
+          mendadak, tapi aku raso ada baiknyo aku jujur
+          be daripada terus nyimpan dewek.
+        </p>
+
+        <p>
+          Awalnya aku jugo dk pernah nyangko kalo aku
+          biso punya perasaan lebih. Dari yang awalnyo
+          cuma saling kenal, kemudian mulai sering
+          ngobrol, bercando, sampe akhirnyo aku sadar
+          kalo aku nyaman samo kau.
+        </p>
+
+        <p>
+          Aku suko caro kau ngebawa diri, caro kau ngobrol,
+          caro kau bercando, dan hal-hal sederhana lainnyo.
+          Mungkin bagi kau itu biaso be, tapi aku menikmati
+          hal-hal kecil itu.
+        </p>
+
+        <p>
+          Semakin sering kito berinteraksi, semakin aku
+          sadar kalo ternyato aku bukan sekadar senang
+          ngobrol samo kau.
+        </p>
+
+        <div class="confession">
+          Aku suko samo kau, Nap.
+        </div>
+
+        <p>
+          Aku dk tau kalo kau pernah nyadar hal itu apo
+          mungkin selamo ini cuma nganggap aku kek kawan
+          yang suko ngajak ngobrol wkwk.
+        </p>
+
+        <p>
+          Tapi yo apo pun itu, aku dk ingin ngebuat kau
+          merasa harus membalas perasaan yang samo.
+          Aku jugo sadar kalo setiap orang punyo perasaan,
+          pilihan, dan waktunyo masing-masing.
+        </p>
+
+        <p>
+          Terlepas dari kek mano jawaban kau gek, aku
+          bakal tetap menghargai kau. Kalo ternyato
+          perasaan kito dk samo, mungkin aku butuh sedikit
+          waktu untuk menyesuaikan diri, tapi bukan berarti
+          aku menganggap semua interaksi kito sebelumnya
+          menjadi sesuatu yang sia-sia.
+        </p>
+
+        <p>
+          Aku cuma pengen jujur bae tentang apo yang
+          selama ini aku rasakan.
+        </p>
+
+      </div>
+
+      <div class="message-footer">
+
+        <div class="footer-text">
+          Made with honesty, not algorithms.
+        </div>
+
+        <div class="close-note">
+          That's all. Aku cuma ingin kau tahu.
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- =========================
+       JAVASCRIPT
+  ========================== -->
+
+  <script>
+
+    // Daftar teks yang muncul di terminal
+
+    const messages = [
+      "Booting personal_message.exe...",
+      "Checking friendship status... OK",
+      "Loading shared memories...",
+      "Processing feelings...",
+      "No pressure module: ENABLED",
+      "Preparing an honest message...",
+      "Project completed successfully."
+    ];
+
+
+    // Fungsi menjalankan project
+
+    function runProject() {
+
+      const output = document.getElementById("output");
+      const button = document.getElementById("runButton");
+
+      // Mencegah tombol ditekan berkali-kali
+
+      button.disabled = true;
+      button.textContent = "Running...";
+
+      let index = 0;
+
+
+      // Fungsi menampilkan teks satu per satu
+
+      function showMessage() {
+
+        if (index < messages.length) {
+
+          const line = document.createElement("div");
+
+          line.className = "terminal-line";
+
+          line.textContent = "> " + messages[index];
+
+          output.appendChild(line);
+
+          index++;
+
+          // Jeda antar teks
+
+          setTimeout(showMessage, 700);
+
+        } else {
+
+          // Setelah semua teks muncul,
+          // tampilkan halaman confession
+
+          setTimeout(function() {
+
+            document.getElementById("terminal").style.display = "none";
+
+            document.getElementById("message").style.display = "block";
+
+            window.scrollTo({
+              top: 0,
+              behavior: "smooth"
+            });
+
+          }, 900);
+
+        }
+
+      }
+
+
+      // Mulai animasi
+
+      showMessage();
+
+    }
+
+  </script>
+
+</body>
+</html>
